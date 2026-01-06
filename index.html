@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="bg-shapes">
+        <div class="shape s1"></div>
+        <div class="shape s2"></div>
+        <div class="shape s3"></div>
+    </div>
+
+    <div class="app-container glass-panel">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <h2>SmartWallet</h2>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-tab="dashboard">
+                    <span>📊</span> Dashboard
+                </button>
+                <button class="nav-btn" data-tab="wallet">
+                    <span>💳</span> Transactions
+                </button>
+                <button class="nav-btn" data-tab="tools">
+                    <span>🛠️</span> Tools & Report
+                </button>
+                <button class="nav-btn" data-tab="profile">
+                    <span>👤</span> Profile
+                </button>
+            </nav>
+            <div class="user-mini">
+                <span class="avatar">👤</span>
+                <span id="mini-username">User</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+
+            <!-- SECTION: Dashboard -->
+            <section id="dashboard" class="tab-content active">
+                <header>
+                    <h1>Dashboard</h1>
+                    <p id="greeting">Welcome back!</p>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card income">
+                        <h3>Total Income</h3>
+                        <h2 id="total-income">₹ 0</h2>
+                    </div>
+                    <div class="stat-card expense">
+                        <h3>Total Expense</h3>
+                        <h2 id="total-expense">₹ 0</h2>
+                    </div>
+                    <div class="stat-card balance">
+                        <h3>Net Balance</h3>
+                        <h2 id="net-balance">₹ 0</h2>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="glass-card chart-wrapper">
+                        <h3>Monthly Trends</h3>
+                        <canvas id="barChart"></canvas>
+                    </div>
+                    <div class="glass-card chart-wrapper">
+                        <h3>Category Split</h3>
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: Wallet (Transactions) -->
+            <section id="wallet" class="tab-content">
+                <header>
+                    <h1>Transactions</h1>
+                </header>
+
+                <div class="wallet-layout">
+                    <!-- Form -->
+                    <div class="glass-card form-box">
+                        <h3>Add New</h3>
+                        <form id="txn-form">
+                            <div class="type-switch">
+                                <input type="radio" name="txn-type" id="type-expense" value="expense" checked>
+                                <label for="type-expense">Expense</label>
+                                <input type="radio" name="txn-type" id="type-income" value="income">
+                                <label for="type-income">Income</label>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Description</label>
+                                <input type="text" id="txn-desc" placeholder="Details..." required>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <label>Amount (₹)</label>
+                                    <input type="number" id="txn-amount" placeholder="0.00" required step="any">
+                                </div>
+                                <div class="form-group">
+                                    <label>Category</label>
+                                    <select id="txn-category">
+                                        <!-- Populated via JS -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="txn-date" required>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="txn-recurring">
+                                <label for="txn-recurring">Recurring (Monthly)</label>
+                            </div>
+
+                            <button type="submit" class="cta-btn">Save Transaction</button>
+                        </form>
+                    </div>
+
+                    <!-- List -->
+                    <div class="glass-card list-box">
+                        <div class="list-header">
+                            <h3>History</h3>
+                            <button id="export-btn" class="sm-btn">⬇ CSV</button>
+                        </div>
+                        <div class="filters">
+                            <select id="filter-cat">
+                                <option value="all">All Categories</option>
+                            </select>
+                        </div>
+                        <ul id="txn-list" class="transactions-list">
+                            <!-- Items -->
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: Tools -->
+            <section id="tools" class="tab-content">
+                <header>
+                    <h1>Tools & Settings</h1>
+                </header>
+
+                <div class="tools-grid">
+                    <!-- Budget Alert -->
+                    <div class="glass-card">
+                        <h3>⚠️ Budget Limit</h3>
+                        <p>Set a monthly alert threshold.</p>
+                        <div class="row">
+                            <input type="number" id="budget-limit" placeholder="e.g. 20000">
+                            <button id="save-budget-btn">Set</button>
+                        </div>
+                        <p class="status-text" id="budget-status"></p>
+                    </div>
+
+                    <!-- Currency Converter (Mock) -->
+                    <div class="glass-card">
+                        <h3>💱 Quick Converter (Est.)</h3>
+                        <div class="converter-box">
+                            <input type="number" id="conv-amount" placeholder="Amount">
+                            <select id="conv-from">
+                                <option value="INR">INR</option>
+                                <option value="USD">USD</option>
+                            </select>
+                            <span>to</span>
+                            <select id="conv-to">
+                                <option value="USD">USD</option>
+                                <option value="INR">INR</option>
+                            </select>
+                            <button id="convert-btn">Go</button>
+                        </div>
+                        <h4 id="conv-result">Result: --</h4>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: Profile -->
+            <section id="profile" class="tab-content">
+                <header>
+                    <h1>Profile</h1>
+                </header>
+                <div class="glass-card profile-card">
+                    <div class="form-group">
+                        <label>Display Name</label>
+                        <input type="text" id="profile-name" placeholder="Your Name">
+                        <button id="save-profile-btn" class="mt-2">Update Profile</button>
+                    </div>
+                    <hr>
+                    <div class="toggle-row">
+                        <span>Dark / Light Mode</span>
+                        <button id="theme-toggle">🌙 Toggle</button>
+                    </div>
+                    <hr>
+                    <button id="reset-all-btn" class="danger-btn">Reset All Data</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">Alert Message</div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
